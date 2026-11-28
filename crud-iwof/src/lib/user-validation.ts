@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { UserInput } from "@/types/user";
+import type { FieldErrors, UserInput } from "@/types/user";
 
 const userInputSchema = z.object({
     name: z
@@ -13,8 +13,6 @@ const userInputSchema = z.object({
         .trim()
         .pipe(z.email({ error: "Informe um email válido." })),
 });
-
-type FieldErrors = Partial<Record<keyof UserInput, string>>;
 
 export type ValidationResult =
     | { success: true; data: UserInput }

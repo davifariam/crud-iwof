@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { errorResponse, parseId, readJsonBody } from "@/lib/api-helpers";
+import { errorResponse, readJsonBody } from "@/lib/api-helpers";
+import { parseId } from "@/lib/parse-id";
 import { deleteUser, findUserById, updateUser } from "@/lib/user-repository";
 import { validateUserInput } from "@/lib/user-validation";
 

@@ -5,3 +5,5 @@ export interface User {
 }
 
 export type UserInput = Omit<User, 'id'>;
+
+export type FieldErrors = Partial<Record<keyof UserInput, string>>;
