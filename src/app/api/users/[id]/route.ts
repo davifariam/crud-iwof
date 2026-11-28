@@ -41,7 +41,7 @@ export async function PUT(request: Request, context: RouteContext) {
     const validation = validateUserInput(await readJsonBody(request));
 
     if (!validation.success) {
-        return errorResponse("Dados Inválidos.", 400, validation.errors);
+        return errorResponse("Dados inválidos.", 400, validation.errors);
     }
 
     const user = updateUser(id, validation.data);

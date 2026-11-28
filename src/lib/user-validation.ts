@@ -9,9 +9,9 @@ const userInputSchema = z.object({
         .min(1, "O nome é obrigatório.")
         .max(100, "O nome deve ter no máximo 100 caracteres."),
     email: z
-        .string({ error: "O email é obrigatório." })
+        .string({ error: "O e-mail é obrigatório." })
         .trim()
-        .pipe(z.email({ error: "Informe um email válido." })),
+        .pipe(z.email({ error: "Informe um e-mail válido." })),
 });
 
 export type ValidationResult =
