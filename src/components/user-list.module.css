@@ -37,3 +37,12 @@
   .deleteError {
     margin: 0 0 var(--space);
   }
+
+  .feedback {
+    margin: 0 0 var(--space);
+    padding: var(--space);
+    background: #e8f5e9;
+    border: 1px solid #2e7d32;
+    border-radius: var(--radius);
+    color: #1b5e20;
+  }

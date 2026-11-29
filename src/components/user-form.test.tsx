@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -113,5 +113,33 @@ describe("UserForm", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Dados inválidos.");
         expect(screen.getByText("E-mail já utilizado.")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Cadastrar" })).toBeEnabled();
+      });
+      
+      it("leva o foco para o primeiro campo inválido ao tentar enviar", async () => {
+        const { user } = renderForm();
+    
+        await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+    
+        await waitFor(() => expect(screen.getByLabelText("Nome")).toHaveFocus());
+      });
+    
+      it("foca o e-mail quando só ele está inválido", async () => {
+        const { user } = renderForm();
+    
+        await user.type(screen.getByLabelText("Nome"), "Ana");
+        await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+    
+        await waitFor(() => expect(screen.getByLabelText("E-mail")).toHaveFocus());
+      });
+    
+      it("não tira o foco do campo enquanto o usuário digita", async () => {
+        const { user } = renderForm();
+    
+        await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+        await waitFor(() => expect(screen.getByLabelText("Nome")).toHaveFocus());
+    
+        await user.type(screen.getByLabelText("E-mail"), "a");
+    
+        expect(screen.getByLabelText("E-mail")).toHaveFocus();
       });
     });
