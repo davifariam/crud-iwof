@@ -38,7 +38,7 @@ export function UserList() {
 
   if (error) {
     return (
-      <div role="alert" className={styles.alert}>
+      <div role="alert" className="alert">
         <p>{error}</p>
         <button type="button" className="btn btn-secondary" onClick={reload}>
           Tentar novamente
@@ -54,7 +54,7 @@ export function UserList() {
   return (
     <>
       {deleteError && (
-        <p role="alert" className={styles.alert}>
+        <p role="alert" className={`alert ${styles.deleteError}`}>
           {deleteError}
         </p>
       )}

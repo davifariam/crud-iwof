@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/use-user";
 import { userService } from "@/services/user-service";
 import type { UserInput } from "@/types/user";
+import { API_MESSAGES } from "@/lib/api-messages";
 
-import styles from "./edit-user-form.module.css";
 import { UserForm } from "./user-form";
 
 interface EditUserFormProps {
@@ -29,8 +29,8 @@ export function EditUserForm({ id }: EditUserFormProps) {
 
   if (error || !user) {
     return (
-      <div role="alert" className={styles.alert}>
-        <p>{error ?? "Usuário não encontrado."}</p>
+      <div role="alert" className="alert">
+        <p>{error ?? API_MESSAGES.userNotFound}</p>
         <Link href="/" className="btn btn-secondary">
           Voltar para a lista
         </Link>
