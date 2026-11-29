@@ -48,7 +48,12 @@ export function UserList() {
   }
 
   if (users.length === 0) {
-    return <p>Nenhum usuário cadastrado.</p>;
+    return (
+      <p>
+        Nenhum usuário cadastrado.{" "}
+        <Link href="/users/new">Cadastrar o primeiro usuário</Link>
+      </p>
+    );
   }
 
   return (
