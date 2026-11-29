@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cadastro de Usuários
 
-## Getting Started
+Aplicação de CRUD de usuários (cadastrar, listar, editar e remover) feita com **Next.js, React e TypeScript**, desenvolvida como teste técnico. O frontend e a API ficam no mesmo projeto: a API é implementada com as Route Handlers do próprio Next.js.
 
-First, run the development server:
+**Projeto em produção:** https://crud-iwof.vercel.app/
+
+## Tecnologias
+
+- **Next.js** (App Router) e **React**: interface e API no mesmo projeto
+- **TypeScript**: tipagem em todo o código
+- **Zod**: validação dos dados, compartilhada entre frontend e backend
+- **CSS Modules** com variáveis CSS: estilos isolados por componente, sem biblioteca de UI
+- **Vitest**, **React Testing Library** e **user-event**: testes automatizados
+- **ESLint**: padronização e verificação do código
+
+## Como executar localmente
+
+Requisitos: Node.js 20.19 ou superior (desenvolvido e testado com Node 26) e npm.
 
 ```bash
+# instalar as dependências
+npm install
+
+# iniciar em modo de desenvolvimento (http://localhost:3000)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# executar os testes automatizados
+npm test
+
+# gerar e iniciar a versão de produção
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## API
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Método | Rota             | Descrição                  | Sucesso         |
+| ------ | ---------------- | -------------------------- | --------------- |
+| GET    | `/api/users`     | Lista os usuários          | `200`           |
+| POST   | `/api/users`     | Cadastra um usuário        | `201`           |
+| GET    | `/api/users/:id` | Busca um usuário pelo ID   | `200`           |
+| PUT    | `/api/users/:id` | Atualiza nome e e-mail     | `200`           |
+| DELETE | `/api/users/:id` | Remove um usuário          | `204`           |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Respostas de erro seguem sempre o formato `{ "message": string, "errors"?: { campo: mensagem } }`, com `400` para dados ou ID inválidos e `404` para usuário inexistente.
 
-## Learn More
+## Estrutura de pastas
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/          páginas (/, /users/new, /users/[id]/edit) e rotas da API
+├── components/   componentes de interface (lista, formulário, campo)
+├── hooks/        lógica de busca de dados (useUsers, useUser)
+├── lib/          repositório em memória, validação e funções utilitárias
+├── services/     camada que conversa com a API a partir do navegador
+├── test/         apoio compartilhado pelos testes
+└── types/        tipos TypeScript
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Decisões técnicas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Separação de responsabilidades:** as rotas da API apenas validam a entrada, chamam o repositório e traduzem o resultado em status HTTP. Os componentes não conhecem `fetch`: usam um serviço e hooks. Trocar a forma de armazenar os dados exige alterar somente o repositório.
+- **Persistência em memória:** a Vercel não permite gravar arquivos no servidor, então SQLite ou JSON local não funcionariam no deploy. Os dados ficam em memória e são mantidos entre as recargas do modo de desenvolvimento por meio do `globalThis`.
+- **ID numérico incremental:** simula o comportamento de um banco relacional. O ID recebido pela URL é convertido e validado antes do uso, e IDs de usuários removidos não são reaproveitados.
+- **Validação em duas camadas:** o mesmo schema do Zod valida no formulário (feedback imediato) e na API (que nunca confia nos dados recebidos). Os espaços extras são removidos antes de salvar.
+- **Estados de interface:** a listagem e a edição tratam carregamento, erro (com opção de tentar novamente), lista vazia e remoção em andamento. O botão de envio é desabilitado durante o envio para evitar cadastros duplicados.
+- **Acessibilidade e responsividade:** rótulos associados aos campos, mensagens de erro ligadas aos campos por `aria-describedby`, regiões com `role` adequado, foco visível, link para pular ao conteúdo e layout fluido em telas pequenas.
+- **Testes em três camadas:** validação (unitários), repositório e rotas da API (chamando as funções das rotas diretamente) e o componente de formulário (simulando o uso real).
 
-## Deploy on Vercel
+## Limitações e melhorias futuras
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Persistência real:** como os dados ficam na memória, eles são reiniciados quando o servidor reinicia e podem variar entre instâncias no ambiente serverless. O próximo passo natural seria um banco de dados (por exemplo, PostgreSQL com Prisma), alterando apenas a camada do repositório.
+- Impedir e-mails duplicados (resposta `409`).
+- Busca, ordenação e paginação na listagem.
+- Substituir a confirmação nativa de remoção por um modal acessível.
+- Testes de ponta a ponta (por exemplo, com Playwright) e execução automática dos testes via GitHub Actions.
